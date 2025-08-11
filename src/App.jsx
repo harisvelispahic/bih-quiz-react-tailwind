@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useReducer } from "react";
 import {
   municipalities,
   displayCantons as cantons,
@@ -12,81 +12,124 @@ import "./index.css";
 import Municipality from "./components/Municipality.jsx";
 import Navigation from "./components/Navigation.jsx";
 
+const dataOptions = {
+  municipalities,
+  cantons,
+  regions,
+  cantonsRegionsDistricts,
+  entities,
+  country,
+};
+
 function App() {
-  const dataOptions = {
-    municipalities,
-    cantons,
-    regions,
-    cantonsRegionsDistricts,
-    entities,
-    country,
+  // dataset controls (type of administrative unit to be displayed)
+  const [datasetName, setDatasetName] = useState("municipalities");
+
+  // derive dataset from selected name
+  const dataset = useMemo(() => [...dataOptions[datasetName]], [datasetName]);
+
+  // reducer-based game state
+  const initialGameState = {
+    shuffledOrder: [],
+    index: 0,
+    tries: 0,
+    solved: {},
+    wrongGuesses: 0,
   };
 
-  const [datasetName, setDatasetName] = useState("municipalities");
-  const [dataset, setDataset] = useState([...datasetName]);
-
-  const [shuffledOrder, setShuffledOrder] = useState([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [clickedResults, setClickedResults] = useState({}); // { id: true/false }
-  const [currentTries, setCurrentTries] = useState(0);
-  const [isMiss, setIsMiss] = useState(false);
-
-  const [showVideo, setShowVideo] = useState(false);
-
-  // Update dataset when datasetName changes
-  useEffect(() => {
-    setDataset([...dataOptions[datasetName]]);
-    setCurrentIndex(0);
-    setClickedResults({});
-    setCurrentTries(0);
-    setIsMiss(false);
-  }, [datasetName]);
-
-  // Shuffle when dataset changes
-  useEffect(() => {
-    const names = dataset.map((item) => item.id);
-    const shuffled = [...names].sort(() => Math.random() - 0.5);
-    setShuffledOrder(shuffled);
-  }, [dataset]);
-
-  function handleSvgClick(id) {
-    if (isMiss) {
-      // If in miss state, only allow clicking on the correct answer
-      const expectedId = shuffledOrder[currentIndex];
-      if (id === expectedId) {
-        setCurrentIndex((prev) => prev + 1);
-        setCurrentTries(0);
-        setIsMiss(false);
-        setClickedResults({});
+  function gameReducer(state, action) {
+    switch (action.type) {
+      case "INIT": {
+        return {
+          shuffledOrder: action.shuffled,
+          index: 0,
+          tries: 0,
+          solved: {},
+          wrongGuesses: 0,
+        };
       }
-      return;
-    }
-    
-    setCurrentTries((prev) => prev + 1);
-    const expectedId = shuffledOrder[currentIndex];
-    const isCorrect = id === expectedId;
+      case "CLICK": {
+        const { shuffledOrder, index, tries, solved, wrongGuesses } = state;
+        const totalUnits = shuffledOrder.length;
+        const endedEarly = index >= totalUnits - wrongGuesses;
+        const gameEnded = index >= totalUnits || endedEarly;
+        if (gameEnded) return state;
+        const expectedId = shuffledOrder[index];
+        if (solved[action.id]) return state;
 
-    setClickedResults((prev) => ({ ...prev, [id]: isCorrect }));
+        // If in miss state, only accept the correct answer
+        if (tries >= 3) {
+          if (action.id === expectedId) {
+            return {
+              shuffledOrder,
+              index: index + 1,
+              tries: 0,
+              solved: { ...solved, [expectedId]: true },
+              wrongGuesses,
+            };
+          }
+          return state;
+        }
 
-    if (isCorrect) {
-      setCurrentIndex((prev) => prev + 1);
-      setCurrentTries(0);
-      setIsMiss(false);
-    } else if (currentTries === 2) { // 3 tries reached (0-based index)
-      setIsMiss(true);
-      // Mark the correct answer as missed
-      setClickedResults((prev) => ({ ...prev, [expectedId]: "missed" }));
+        // Normal state
+        if (action.id === expectedId) {
+          return {
+            shuffledOrder,
+            index: index + 1,
+            tries: 0,
+            solved: { ...solved, [expectedId]: true },
+            wrongGuesses,
+          };
+        } else {
+          return {
+            shuffledOrder,
+            index,
+            tries: tries + 1,
+            solved,
+            wrongGuesses: wrongGuesses + 1,
+          };
+        }
+      }
+      default:
+        return state;
     }
   }
 
-  // Get the current correct answer
-  const currentCorrectAnswer = shuffledOrder[currentIndex];
+  const [game, dispatch] = useReducer(gameReducer, initialGameState);
 
-  if (shuffledOrder.length === 0) return <p>Loading quiz...</p>;
+  // special control for dataset === country
+  const [showVideo, setShowVideo] = useState(false);
+
+  // Initialize game whenever dataset changes
+  useEffect(() => {
+    // Only include playable units (have an id and are not background/black shapes)
+    const playable = dataset.filter(
+      (item) =>
+        item && item.id &&
+        !(item.styles?.includes("backgroundUnit") || item.styles?.includes("fill-black"))
+    );
+    const names = playable.map((item) => item.id);
+    const shuffled = [...names].sort(() => Math.random() - 0.5);
+    dispatch({ type: "INIT", shuffled });
+  }, [dataset]);
+
+  function handleSvgClick(id) {
+    dispatch({ type: "CLICK", id });
+  }
+
+  // Get the current correct answer
+  const currentCorrectAnswer = game.shuffledOrder[game.index];
+  const isMiss = game.tries >= 3;
+  const gameEnded =
+    game.index >= game.shuffledOrder.length ||
+    game.index >= (game.shuffledOrder.length - game.wrongGuesses);
+
+  // if (game.shuffledOrder.length === 0) return <p>Loading quiz...</p>;
+
   return (
     <>
-      <h2 className="mb-4 font-bold text-white absolute top-0 left-0">
-        Click: {shuffledOrder[currentIndex] || "🎉 All done!"}
+      <h2 className="m-4 text-xl font-bold text-white absolute bottom-0 left-0 px-8 py-3 rounded-md bg-cyan-700 hover:bg-blue-800">
+        {game.shuffledOrder[game.index] || "🎉 Igra je završena!"}
       </h2>
       {showVideo && (
         <video
@@ -100,7 +143,7 @@ function App() {
       <svg
         className="w-full h-screen relative overflow-hidden"
         xmlns="http://www.w3.org/2000/svg"
-        viewBox="60 140 817 817"
+        viewBox="21 130 777 777"
         // viewBox="21 130 777 777" - originally
         preserveAspectRatio="xMidYMid meet"
       >
@@ -110,14 +153,28 @@ function App() {
             styles={item.styles}
             id={item.id}
             d={item.d}
-            isClickable={currentIndex < shuffledOrder.length && !isMiss}
+            isClickable={!gameEnded && !isMiss}
             onClick={handleSvgClick}
-            isCorrect={clickedResults[item.id]}
+            isCorrect={game.solved[item.id] ? true : undefined}
             isMiss={isMiss}
             isCorrectAnswer={item.id === currentCorrectAnswer}
+            isSolved={!!game.solved[item.id]}
+            gameEnded={gameEnded}
+            isNonInteractive={item.styles?.includes("backgroundUnit") || item.styles?.includes("fill-black")}
           />
         ))}
       </svg>
+      {gameEnded && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 bg-white/90 text-black px-6 py-3 rounded shadow">
+          <p className="font-semibold">Game finished</p>
+          <p>Total units: {dataset.length}</p>
+          <p>Incorrect guesses: {game.wrongGuesses}</p>
+          <p>
+            Score:{" "}
+            <span className="font-bold">{Math.max(dataset.length - game.wrongGuesses, 0)}</span>
+          </p>
+        </div>
+      )}
       <Navigation setDatasetName={setDatasetName} setShowVideo={setShowVideo} />
     </>
   );

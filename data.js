@@ -1,22 +1,55 @@
-const styles = {
-  BD: "fill-slate-600 stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
-  ZDK: "fill-green-700 stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
-  USK: "fill-green-700 stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
-  TK: "fill-lime-300 stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
-  KS: "fill-violet-600 stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
-  SBK: "fill-amber-500 stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
-  K10: "fill-blue-500 stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
-  ZHK: "fill-red-400 stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
-  BPK: "fill-blue-700 stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
-  PK: "fill-fuchsia-600 stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
-  HNK: "fill-sky-400 stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
+// Universal styles that apply to all interactive SVG paths (without dynamic styles)
+const universalStyles = "stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [-webkit-tap-highlight-color:rgba(0,0,0,0)] transition duration-100";
 
-  FBIH: "fill-green-700 stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
-  RS: "fill-[#b22222] stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-pointer [fill-opacity:0.7] [-webkit-tap-highlight-color:rgba(0,0,0,0)] hover:[fill-opacity:1] hover:stroke-black transition duration-100",
+// Canton-specific fill colors
+const cantonColors = {
+  BD: "fill-slate-600",
+  ZDK: "fill-green-700", 
+  USK: "fill-green-700",
+  TK: "fill-lime-300",
+  KS: "fill-violet-600",
+  SBK: "fill-amber-500",
+  K10: "fill-blue-500",
+  ZHK: "fill-red-400",
+  BPK: "fill-blue-700",
+  PK: "fill-fuchsia-600",
+  HNK: "fill-sky-400",
+  FBIH: "fill-green-700",
+  RS: "fill-[#b22222]",
+  BIH: "fill-black",
+  backgroundUnit: "fill-black"
+};
 
+// Special styles for non-interactive elements
+const specialStyles = {
   BIH: "fill-black stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-default [fill-opacity:0] [-webkit-tap-highlight-color:rgba(0,0,0,0)]",
+  backgroundUnit: "fill-black stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-default [fill-opacity:0] [-webkit-tap-highlight-color:rgba(0,0,0,0)]"
+};
 
-  backgroundUnit: "fill-black stroke-[#bbbbbb] [stroke-width:1.8] [stroke-linejoin:round] cursor-default [fill-opacity:0] [-webkit-tap-highlight-color:rgba(0,0,0,0)]",
+// Function to generate styles based on canton
+const generateStyles = (canton) => {
+  if (specialStyles[canton]) {
+    return specialStyles[canton];
+  }
+  return `${cantonColors[canton]} ${universalStyles}`;
+};
+
+const styles = {
+  BD: generateStyles('BD'),
+  ZDK: generateStyles('ZDK'),
+  USK: generateStyles('USK'),
+  TK: generateStyles('TK'),
+  KS: generateStyles('KS'),
+  SBK: generateStyles('SBK'),
+  K10: generateStyles('K10'),
+  ZHK: generateStyles('ZHK'),
+  BPK: generateStyles('BPK'),
+  PK: generateStyles('PK'),
+  HNK: generateStyles('HNK'),
+  FBIH: generateStyles('FBIH'),
+  RS: generateStyles('RS'),
+  BIH: generateStyles('BIH'),
+  backgroundUnit: generateStyles('backgroundUnit'),
 };
 
 export const municipalities = [

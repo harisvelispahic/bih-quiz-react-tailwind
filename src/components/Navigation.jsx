@@ -1,8 +1,8 @@
-const CssClasses ="px-4 py-2 rounded-md font-medium mx-2 cursor-pointer";
+const CssClasses ="px-4 py-2 rounded-md font-medium my-2 cursor-pointer";
 
 export default function Navigation({ setDatasetName, setShowVideo }) {
   return (
-    <nav className="absolute bottom-5 w-full flex justify-center">
+    <nav className="absolute left-2 bottom-0 h-full flex flex-col-reverse justify-center">
       <button
         className={`${CssClasses} bg-green-900 text-green-300 hover:bg-green-800`}
         onClick={() => {
